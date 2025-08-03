@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UPI Payment</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+    <style>
+        #qrCodeContainer {
+            position: absolute;
+            top: 30%;
+            /* Adjust the position here */
+            left: 50%;
+            /* Adjust to center horizontally */
+            transform: translateX(-50%);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Scan To Pay</h1>
+    <!--<form id="upiForm">
+        <label for="upiId">UPI ID:</label>
+        <input type="text" id="upiId" required><br><br>
+        <label for="amount">Amount (INR):</label>
+        <input type="number" id="amount" required><br><br>
+        <button type="button" onclick="generateQRCode()">Generate QR Code</button>
+    </form>-->
+    <label for="upiId">UPI ID:</label>
+    <input type="text" id="upiId" required><br><br>
+    <label for="amount">Amount (INR):</label>
+    <input type="number" id="amount" required><br><br>
+    <button type="button" id="gnbtn" onclick="generateQRCode()">Generate QR Code</button>
+    <button type="button" id="resetButton" style="display: none;" onclick="resetForm()">Reset</button>
+    <!-- Reset button initially hidden -->
+
+    <div id="qrCodeContainer">
+        <canvas id="qrCode"></canvas>
+    </div>
+    <script>
+
+        const amountInput = document.getElementById("amount");
+        const payeeName = "A J A S"; //"Test User"; Optional parameter (can be dynamic)
+
+        amountInput.addEventListener('keydown', function (event) {
+
+            if (event.key === 'Enter') {
+                event.preventDefault(); // Prevent form submission on Enter key press
+                generateQRCode();
+                this.blur(); // Close the keyboard by removing focus from the input
+            }
+
+        });
+        function generateQRCode() {
+            const upiId = document.getElementById("upiId").value.trim();//"ajasrc1052@upi"; //"ajasrc1052@upi"; //"ajas01862@oksbi"; //document.getElementById("upiId").value.trim();
+            const amount = document.getElementById("amount").value.trim();
+            const qrContainer = document.getElementById('qrCodeContainer');
+            const resetButton = document.getElementById("resetButton");
+            let upiString;
+
+            if (!upiId) return alert("Enter upi ID");
+            if (amount) {
+
+                if (isNaN(amount) || parseFloat(amount) <= 0) {
+                    alert("Please enter a valid amount greater than 0.");
+                    return;
+                }
+
+                // Generate UPI payment string
+                upiString = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR`;
+
+
+            } else {
+                upiString = `upi://pay?pa=${upiId}&pn=${encodeURIComponent(payeeName)}`;
+            }
+            // Generate QR Code
+            const canvas = document.getElementById("qrCode");
+            QRCode.toCanvas(canvas, upiString, { width: 200 }, function (error) {
+                if (error) {
+                    console.error("QR Code Generation Error:", error);
+                } else {
+                    console.log("QR Code generated successfully!");
+                }
+            });
+
+            // Hide the amount input and show the reset button
+            // document.getElementById("amount").style.display = "none";
+            document.getElementById("gnbtn").style.display = "none";
+
+            resetButton.style.display = "block"; // Show reset button
+
+        }
+
+        // Reset function to clear the form and show the input again
+        function resetForm() {
+            // document.getElementById("amount").style.display = "flex"; // Show input field again
+            document.getElementById("upiId").value = "";
+            document.getElementById("amount").value = ""; // Clear the input field
+            document.getElementById("qrCode").getContext('2d').clearRect(0, 0, 200, 200); // Clear the QR code canvas
+            document.getElementById("resetButton").style.display = "none"; // Hide the reset button
+            document.getElementById("gnbtn").style.display = "block";
+        }
+    </script>
+</body>
+
+</html>
